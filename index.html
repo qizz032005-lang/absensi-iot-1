@@ -1,0 +1,3427 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Absensi IoT - Smart Attendance System</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: #ffffff;
+        color: #0f172a;
+        font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      body.intro-active {
+        overflow: hidden;
+      }
+
+      /* ================= CUSTOM MAGNETIC CYBER CURSOR ================= */
+      .cyber-cursor-dot,
+      .cyber-cursor-ring {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 9998;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: opacity 0.2s ease;
+      }
+
+      .cyber-cursor-dot {
+        width: 8px;
+        height: 8px;
+        background: #2563eb;
+        box-shadow: 0 0 12px #38bdf8;
+      }
+
+      .cyber-cursor-ring {
+        width: 36px;
+        height: 36px;
+        border: 2px solid rgba(37, 99, 235, 0.55);
+        transition:
+          width 0.22s ease,
+          height 0.22s ease,
+          border-color 0.22s ease,
+          background-color 0.22s ease;
+      }
+
+      .cyber-cursor-ring.hover-active {
+        width: 56px;
+        height: 56px;
+        border-color: #0f172a;
+        background: rgba(37, 99, 235, 0.12);
+      }
+
+      @media (max-width: 960px) {
+        .cyber-cursor-dot,
+        .cyber-cursor-ring {
+          display: none;
+        }
+      }
+
+      /* ================= KANVAS LATAR JARINGAN PARTIKEL IOT ================= */
+      #iot-bg-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.65;
+      }
+
+      /* ================= TOP SCROLL PROGRESS BAR ================= */
+      .scroll-progress-track {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4.5px;
+        background: transparent;
+        z-index: 1500;
+        pointer-events: none;
+      }
+
+      .scroll-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #2563eb, #38bdf8, #facc15, #ef4444, #0f172a);
+        border-radius: 0 999px 999px 0;
+        box-shadow: 0 0 14px rgba(37, 99, 235, 0.75);
+        transition: width 0.08s ease-out;
+      }
+
+      /* ================= VELOCITY WARP SAAT SCROLL CEPAT ================= */
+      .velocity-warp-target {
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+
+      /* ================= 3D PERSPECTIVE SCROLL REVEAL ================= */
+      .scroll-reveal {
+        opacity: 0;
+        transform: perspective(1100px) translate3d(0, 65px, -45px) rotateX(12deg) scale(0.92);
+        transition:
+          opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.25s ease;
+        will-change: opacity, transform;
+      }
+
+      .scroll-reveal.from-left {
+        transform: perspective(1100px) translate3d(-70px, 24px, -30px) rotateY(14deg) scale(0.93);
+      }
+
+      .scroll-reveal.from-right {
+        transform: perspective(1100px) translate3d(70px, 24px, -30px) rotateY(-14deg) scale(0.93);
+      }
+
+      .scroll-reveal.zoom-pop {
+        transform: perspective(1100px) translate3d(0, 48px, -70px) scale(0.84);
+      }
+
+      .scroll-reveal.is-visible {
+        opacity: 1;
+        transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+      }
+
+      .sr-delay-1 { transition-delay: 0.08s; }
+      .sr-delay-2 { transition-delay: 0.16s; }
+      .sr-delay-3 { transition-delay: 0.24s; }
+      .sr-delay-4 { transition-delay: 0.32s; }
+      .sr-delay-5 { transition-delay: 0.4s; }
+
+      /* ================= HOLOGRAPHIC CARD FOIL OVERLAY ================= */
+      .tilt-3d-card {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .tilt-3d-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          circle at var(--mx, 50%) var(--my, 50%),
+          rgba(56, 189, 248, 0.22) 0%,
+          rgba(255, 255, 255, 0) 60%
+        );
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        z-index: 5;
+      }
+
+      .tilt-3d-card:hover::after {
+        opacity: 1;
+      }
+
+      /* ================= LAYAR INTRO FULLSCREEN (VERSI AWAL) ================= */
+      .intro-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #060606;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: background-color 0.75s ease, opacity 0.45s ease;
+      }
+
+      .intro-overlay.reveal-home {
+        background: rgba(255, 255, 255, 0);
+        pointer-events: none;
+      }
+
+      .intro-overlay.finished {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .loading-stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(
+          circle at center,
+          rgba(28, 32, 38, 0.35) 0%,
+          rgba(10, 10, 12, 0.75) 45%,
+          #060606 80%
+        );
+        transition: opacity 0.5s ease, transform 0.5s ease;
+      }
+
+      .loading-stage.hide-loading {
+        opacity: 0;
+        transform: scale(1.06);
+        pointer-events: none;
+      }
+
+      .tech-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        justify-content: center;
+      }
+
+      .tech-logo {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 9px;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        opacity: 0;
+        transform: translateY(-30px);
+        animation: logoMuncul 0.7s ease forwards;
+      }
+
+      .tech-logo:nth-child(1) { animation-delay: 0.15s; }
+      .tech-logo:nth-child(2) { animation-delay: 0.3s; }
+      .tech-logo:nth-child(3) { animation-delay: 0.45s; }
+      .tech-logo:nth-child(4) { animation-delay: 0.6s; }
+      .tech-logo:nth-child(5) { animation-delay: 0.75s; }
+
+      @keyframes logoMuncul {
+        from { opacity: 0; transform: translateY(-30px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .tech-logo.html {
+        background: rgba(15, 28, 46, 0.7);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        box-shadow: 0 0 14px rgba(59, 130, 246, 0.18);
+      }
+
+      .tech-logo.css {
+        background: rgba(38, 30, 12, 0.7);
+        color: #facc15;
+        border: 1px solid rgba(234, 179, 8, 0.4);
+        box-shadow: 0 0 14px rgba(234, 179, 8, 0.18);
+      }
+
+      .tech-logo.js {
+        background: rgba(42, 14, 14, 0.7);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        box-shadow: 0 0 14px rgba(239, 68, 68, 0.18);
+      }
+
+      .tech-logo.esp {
+        background: rgba(12, 34, 46, 0.7);
+        color: #38bdf8;
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+      }
+
+      .tech-logo.iot {
+        background: rgba(18, 28, 40, 0.7);
+        color: #93c5fd;
+        border: 1px solid rgba(147, 197, 253, 0.4);
+        box-shadow: 0 0 14px rgba(147, 197, 253, 0.15);
+      }
+
+      #typing-text {
+        font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+        font-size: clamp(22px, 5vw, 32px);
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        margin-bottom: 24px;
+        min-height: 44px;
+        text-align: center;
+        background: linear-gradient(90deg, #64748b 0%, #cbd5e1 50%, #ffffff 100%);
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        animation: gradientMove 3.5s linear forwards;
+        border-right: 2px solid #60a5fa;
+        padding-right: 6px;
+      }
+
+      @keyframes gradientMove {
+        from { background-position: 0% 50%; }
+        to { background-position: 100% 50%; }
+      }
+
+      .loading-subtitle {
+        font-size: 11px;
+        color: #9ca3af;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        animation: kedipHalus 1.1s ease-in-out infinite;
+      }
+
+      .loading-subtitle.selesai {
+        animation: none;
+        opacity: 1;
+        color: #38bdf8;
+        font-weight: 700;
+      }
+
+      @keyframes kedipHalus {
+        0%, 100% { opacity: 0.25; }
+        50% { opacity: 1; }
+      }
+
+      .loading-bar {
+        width: 340px;
+        max-width: 82vw;
+        height: 3px;
+        background-color: #18181b;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      .progress {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #2563eb, #60a5fa, #ffffff);
+        box-shadow: 0 0 12px rgba(96, 165, 250, 0.7);
+        border-radius: 20px;
+        transition: width 0.08s ease;
+      }
+
+      #percentage {
+        margin-top: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #71717a;
+        letter-spacing: 1px;
+      }
+
+      /* Logo Splash Besar -> Terbang ke Navbar */
+      .hero-splash-logo {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: min(740px, 86vw);
+        transform: translate(-50%, -50%) scale(0.72);
+        transform-origin: center center;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 10000;
+        filter: drop-shadow(0 0 36px rgba(37, 99, 235, 0.5));
+      }
+
+      .hero-splash-logo.show-big {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+        transition:
+          opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .hero-splash-logo.show-big .anim-line-h {
+        animation: stretchLineX 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .hero-splash-logo.show-big .anim-line-v {
+        animation: stretchLineY 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+      }
+
+      @keyframes stretchLineX {
+        from { transform: scaleX(0); opacity: 0; }
+        to { transform: scaleX(1); opacity: 1; }
+      }
+
+      @keyframes stretchLineY {
+        from { transform: scaleY(0); opacity: 0; }
+        to { transform: scaleY(1); opacity: 1; }
+      }
+
+      .hero-splash-logo.fly-to-navbar {
+        filter: drop-shadow(0 6px 18px rgba(37, 99, 235, 0.35));
+        transition:
+          transform 0.95s cubic-bezier(0.65, 0, 0.25, 1),
+          filter 0.95s ease;
+      }
+
+      .splash-dark-fill { fill: #ffffff; transition: fill 0.7s ease; }
+      .hero-splash-logo.fly-to-navbar .splash-dark-fill { fill: #0f172a; }
+      .splash-blue-fill { fill: #60a5fa; transition: fill 0.7s ease; }
+      .hero-splash-logo.fly-to-navbar .splash-blue-fill { fill: #2563eb; }
+      .splash-sub-fill { fill: #a1a1aa; transition: fill 0.7s ease; }
+      .hero-splash-logo.fly-to-navbar .splash-sub-fill { fill: #64748b; }
+
+      .nav-logo-hidden { opacity: 0; transform: scale(0.92); }
+      .nav-logo-visible {
+        opacity: 1;
+        transform: scale(1);
+        animation: logoLandingPulse 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes logoLandingPulse {
+        0% { transform: scale(1.12); }
+        100% { transform: scale(1); }
+      }
+
+      /* ================= ANIMASI HOME GAYA 3D INTERAKTIF ================= */
+      .home-animate-item {
+        opacity: 0;
+        transform: translateY(28px) scale(0.94);
+        transition:
+          opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .home-animate-item.delay-1 { transition-delay: 0.08s; }
+      .home-animate-item.delay-2 { transition-delay: 0.18s; }
+      .home-animate-item.delay-3 { transition-delay: 0.28s; }
+      .home-animate-item.delay-4 { transition-delay: 0.38s; }
+      .home-animate-item.delay-5 { transition-delay: 0.48s; }
+      .home-animate-item.delay-6 { transition-delay: 0.56s; }
+
+      body.home-revealed .home-animate-item {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      .hero-ambient-glow {
+        position: absolute;
+        top: 6%;
+        right: -4%;
+        width: 460px;
+        height: 460px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(37, 99, 235, 0.18) 0%,
+          rgba(56, 189, 248, 0.09) 45%,
+          rgba(255, 255, 255, 0) 72%
+        );
+        filter: blur(28px);
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: opacity 1.1s ease, transform 1.1s ease;
+      }
+
+      body.home-revealed .hero-ambient-glow {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .gradient-border-badge {
+        position: relative;
+        display: inline-flex;
+        padding: 2.5px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0f172a, #2563eb, #38bdf8, #2563eb, #0f172a);
+        background-size: 250% 100%;
+        animation: borderGradientFlow 3.5s linear infinite;
+        box-shadow: 0 3px 0 #0f172a;
+        margin-bottom: 18px;
+        max-width: 100%;
+      }
+
+      @keyframes borderGradientFlow {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 250% 50%; }
+      }
+
+      .status-pill-inner {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        color: #0f172a;
+      }
+
+      /* ================= NAVBAR KAPSUL INTERAKTIF & RESPONSIF ================= */
+      .navbar {
+        position: fixed;
+        top: 24px;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        padding: 0 20px;
+      }
+
+      .nav-container {
+        max-width: 1240px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .pill-nav-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .mobile-top-bar {
+        display: none;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffff;
+        border: 2px solid #0f172a;
+        box-shadow: 0 4px 0 #0f172a;
+        border-radius: 999px;
+        padding: 7px 14px;
+      }
+
+      .mobile-brand-svg {
+        height: 28px;
+        width: auto;
+        display: block;
+      }
+
+      .nav-menu {
+        position: relative;
+        display: flex;
+        align-items: center;
+        list-style: none;
+        gap: 4px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 2px solid #0f172a;
+        box-shadow: 0 4px 0 #0f172a;
+      }
+
+      .nav-menu > li {
+        list-style: none;
+        position: relative;
+      }
+
+      .nav-logo-item {
+        display: flex;
+        align-items: center;
+        margin-right: 4px;
+        padding-right: 10px;
+        border-right: 1.5px solid #e2e8f0;
+      }
+
+      .custom-svg-logo {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        transition: transform 0.25s ease;
+      }
+
+      .logo-svg {
+        height: 34px;
+        width: auto;
+        overflow: visible;
+      }
+
+      .custom-svg-logo:hover {
+        transform: scale(1.03);
+      }
+
+      .nav-pill-indicator {
+        position: absolute;
+        top: 6px;
+        bottom: 6px;
+        left: 14px;
+        width: 80px;
+        background: #2563eb;
+        border-radius: 999px;
+        z-index: 1;
+        pointer-events: none;
+        transition:
+          left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+          width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .nav-link {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none;
+        color: #334155;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 7px 14px;
+        border-radius: 999px;
+        transition: color 0.3s ease;
+        white-space: nowrap;
+      }
+
+      .nav-link:hover { color: #0f172a; }
+      .nav-link.active, .nav-link.active:hover { color: #ffffff; }
+
+      .nav-status-item {
+        display: flex;
+        align-items: center;
+        margin-left: 4px;
+        padding-left: 10px;
+        border-left: 1.5px solid #e2e8f0;
+      }
+
+      .device-status {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        color: #0f172a;
+        background: #dcfce7;
+        border: 1.5px solid #0f172a;
+        padding: 5px 11px;
+        border-radius: 999px;
+        letter-spacing: 0.5px;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #16a34a;
+        animation: pulseDot 1.5s infinite;
+      }
+
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+
+      .nav-mascot {
+        position: absolute;
+        top: -26px;
+        left: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        pointer-events: none;
+        z-index: 20;
+        transition:
+          left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+          transform 0.3s ease;
+      }
+
+      .mascot-head {
+        width: 22px;
+        height: 22px;
+        background: #ffffff;
+        border: 2px solid #0f172a;
+        border-radius: 50%;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        animation: mascotFloat 2.2s ease-in-out infinite;
+      }
+
+      .nav-mascot.moving-right { transform: rotate(14deg) translateY(-3px); }
+      .nav-mascot.moving-left { transform: rotate(-14deg) translateY(-3px); }
+
+      .mascot-head .eye {
+        width: 3px;
+        height: 4px;
+        background: #0f172a;
+        border-radius: 50%;
+        position: absolute;
+        top: 5px;
+        animation: mascotBlink 4s infinite;
+      }
+
+      .mascot-head .eye.left { left: 4.5px; }
+      .mascot-head .eye.right { right: 4.5px; }
+
+      .mascot-head .mouth {
+        width: 6px;
+        height: 2px;
+        border-bottom: 1.5px solid #0f172a;
+        border-radius: 0 0 5px 5px;
+        position: absolute;
+        bottom: 3.5px;
+      }
+
+      .mascot-diamond {
+        width: 8px;
+        height: 8px;
+        background: #2563eb;
+        border: 1.5px solid #0f172a;
+        transform: rotate(45deg);
+        margin-top: -3px;
+        animation: diamondFloat 2.2s ease-in-out infinite;
+      }
+
+      @keyframes mascotFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-3.5px); }
+      }
+
+      @keyframes diamondFloat {
+        0%, 100% { transform: rotate(45deg) translate(0, 0); }
+        50% { transform: rotate(45deg) translate(-2.5px, -2.5px); }
+      }
+
+      @keyframes mascotBlink {
+        0%, 92%, 96%, 100% { transform: scaleY(1); }
+        94%, 98% { transform: scaleY(0.1); }
+      }
+
+      .dropdown { position: relative; }
+      .dropdown .arrow { width: 13px; height: 13px; transition: transform 0.25s ease; }
+      .dropdown:hover .arrow { transform: rotate(180deg); }
+
+      .dropdown-menu {
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 0;
+        min-width: 185px;
+        background: #ffffff;
+        border: 2px solid #0f172a;
+        border-radius: 14px;
+        padding: 6px;
+        list-style: none;
+        box-shadow: 0 6px 0 #0f172a;
+        z-index: 100;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(8px);
+        transition: all 0.25s ease;
+      }
+
+      .dropdown:hover .dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .dropdown-menu li a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        text-decoration: none;
+        color: #334155;
+        font-size: 12.5px;
+        font-weight: 600;
+        border-radius: 9px;
+      }
+
+      .dropdown-menu li a svg { width: 14px; height: 14px; color: #2563eb; }
+      .dropdown-menu li a:hover { background: #eff6ff; color: #2563eb; }
+
+      .hamburger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        border: 1.5px solid #0f172a;
+        border-radius: 999px;
+        width: 36px;
+        height: 36px;
+        color: #0f172a;
+        cursor: pointer;
+      }
+      /* ================= 0. BERANDA ================= */
+      .hero-section {
+        position: relative;
+        z-index: 1;
+        max-width: 1140px;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 112px 28px 40px;
+        display: flex;
+        align-items: center;
+      }
+
+      .hero-container {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: center;
+        gap: 48px;
+        will-change: transform, opacity;
+      }
+
+      .pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #16a34a;
+        flex-shrink: 0;
+      }
+
+      .hero-kicker {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #dc2626;
+        margin-bottom: 6px;
+      }
+
+      .hero-kicker svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+      .hero-main-title {
+        font-size: clamp(36px, 5.5vw, 56px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: -1.5px;
+        color: #0f172a;
+        margin-bottom: 14px;
+      }
+
+      .hero-blue-subtitle {
+        font-size: clamp(15px, 2.2vw, 17.5px);
+        font-weight: 700;
+        line-height: 1.45;
+        color: #2563eb;
+        margin-bottom: 20px;
+      }
+
+      .hero-quote {
+        font-size: 14px;
+        font-style: italic;
+        line-height: 1.65;
+        color: #475569;
+        border-left: 3px solid #93c5fd;
+        padding-left: 16px;
+        max-width: 480px;
+        margin-bottom: 26px;
+      }
+
+      .hero-cta-group {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+
+      .btn-pill-blue,
+      .btn-pill-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 2px solid #0f172a;
+        box-shadow: 0 3px 0 #0f172a;
+        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+      }
+
+      .btn-pill-blue { background: #2563eb; color: #ffffff; }
+      .btn-pill-outline { background: #ffffff; color: #0f172a; }
+
+      .btn-pill-blue:hover,
+      .btn-pill-outline:hover {
+        box-shadow: 0 6px 0 #0f172a;
+      }
+
+      .btn-pill-blue svg,
+      .btn-pill-outline svg { width: 16px; height: 16px; }
+
+      .hero-footer-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #475569;
+      }
+
+      .hero-footer-info svg { width: 15px; height: 15px; color: #0f172a; flex-shrink: 0; }
+
+      /* Bingkai Kanan Beranda + Gelombang Radar RFID */
+      .hero-right {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        perspective: 1100px;
+      }
+
+      .rfid-radar-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 310px;
+        height: 310px;
+        border-radius: 50%;
+        border: 2px dashed rgba(37, 99, 235, 0.35);
+        transform: translate(-50%, -50%) scale(0.8);
+        pointer-events: none;
+        z-index: 0;
+        animation: radarPulse 3.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+
+      .rfid-radar-ring.ring-2 {
+        animation-delay: 1.8s;
+      }
+
+      @keyframes radarPulse {
+        0% {
+          transform: translate(-50%, -50%) scale(0.75);
+          opacity: 0.85;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1.65);
+          opacity: 0;
+        }
+      }
+
+      .device-frame-wrapper {
+        position: relative;
+        z-index: 2;
+        width: min(335px, 84vw);
+        transform-style: preserve-3d;
+        transition: transform 0.14s ease-out;
+        animation: hero3DFloat 5.5s ease-in-out infinite;
+      }
+
+      @keyframes hero3DFloat {
+        0%, 100% { margin-top: 0px; }
+        50% { margin-top: -10px; }
+      }
+
+      .bg-blue-circle {
+        position: absolute;
+        top: -18px;
+        right: -18px;
+        width: 110px;
+        height: 110px;
+        background: #2563eb;
+        border-radius: 50%;
+        z-index: 0;
+        transform: translateZ(-20px);
+        transition: transform 0.15s ease-out;
+      }
+
+      .sticker-sparkle {
+        position: absolute;
+        top: -14px;
+        right: -14px;
+        width: 44px;
+        height: 44px;
+        z-index: 5;
+        transform: translateZ(36px);
+        animation: stickerWiggle 3.5s ease-in-out infinite;
+      }
+
+      .sticker-sun {
+        position: absolute;
+        bottom: -16px;
+        left: -18px;
+        width: 52px;
+        height: 52px;
+        z-index: 5;
+        transform: translateZ(42px);
+        animation: stickerWiggle 4s ease-in-out infinite reverse;
+      }
+
+      @keyframes stickerWiggle {
+        0%, 100% { transform: translateZ(38px) rotate(-4deg); }
+        50% { transform: translateZ(38px) rotate(6deg); }
+      }
+
+      .photo-outer-card {
+        position: relative;
+        z-index: 2;
+        background: #ffffff;
+        border: 2.5px solid #0f172a;
+        border-radius: 28px;
+        padding: 12px;
+        box-shadow: 0 10px 0 #0f172a;
+        transform: translateZ(15px);
+        overflow: hidden;
+      }
+
+      .card-glare {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+        background: radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.55) 0%,
+          rgba(255, 255, 255, 0) 65%
+        );
+        opacity: 0;
+        transition: opacity 0.25s ease;
+      }
+
+      .photo-inner-box {
+        position: relative;
+        width: 100%;
+        height: 380px;
+        border-radius: 20px;
+        border: 2px solid #0f172a;
+        overflow: hidden;
+        background: #f1f5f9;
+      }
+
+      .device-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+      .fallback-hardware {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        height: 100%;
+        padding: 16px 16px 52px;
+        background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      }
+
+      .hw-badge {
+        font-size: 9.5px;
+        font-weight: 800;
+        background: #ffffff;
+        border: 1.5px solid #0f172a;
+        padding: 3px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .hw-icon-circle {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #2563eb;
+        color: #ffffff;
+        border: 2px solid #0f172a;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 10px;
+        transition: background 0.25s ease, transform 0.25s ease;
+      }
+
+      .hw-icon-circle.success { background: #16a34a; transform: scale(1.12); }
+      .hw-icon-circle svg { width: 24px; height: 24px; }
+
+      .fallback-hardware h4 { font-family: "Orbitron", sans-serif; font-size: 13.5px; margin-bottom: 4px; }
+      .fallback-hardware p { font-size: 11.5px; color: #475569; margin-bottom: 10px; }
+
+      .btn-mini-tap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        border: 2px solid #0f172a;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 2px 0 #0f172a;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+        margin-bottom: 10px;
+      }
+
+      .btn-mini-tap:hover { background: #facc15; }
+      .btn-mini-tap:active { transform: scale(0.95); }
+      .btn-mini-tap svg { width: 13px; height: 13px; }
+
+      /* Mini Live Google Sheets Feed */
+      .live-sheets-feed {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1.5px solid #0f172a;
+        border-radius: 12px;
+        padding: 6px 8px;
+        text-align: left;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9.5px;
+      }
+
+      .sheets-feed-head {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 800;
+        color: #15803d;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 3px;
+        margin-bottom: 4px;
+      }
+
+      .sheets-feed-list {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        max-height: 46px;
+        overflow: hidden;
+      }
+
+      .sheets-feed-item {
+        display: flex;
+        justify-content: space-between;
+        color: #0f172a;
+        animation: feedSlideIn 0.35s ease;
+      }
+
+      @keyframes feedSlideIn {
+        from { opacity: 0; transform: translateX(-8px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+
+      .photo-caption-pill {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1.5px solid #0f172a;
+        border-radius: 999px;
+        padding: 6px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 10.5px;
+        font-weight: 700;
+      }
+
+      .caption-dot { width: 8px; height: 8px; border-radius: 50%; background: #2563eb; }
+
+      /* ================= SCROLL-DRIVEN IOT MARQUEE RIBBON ================= */
+      .iot-ticker-strip {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        background: #0f172a;
+        color: #ffffff;
+        border-top: 2.5px solid #0f172a;
+        border-bottom: 2.5px solid #0f172a;
+        padding: 13px 0;
+        overflow: hidden;
+        white-space: nowrap;
+        transform: rotate(-0.8deg) scale(1.01);
+        margin: 12px 0 18px;
+        box-shadow: 0 6px 0 #2563eb;
+      }
+
+      .iot-ticker-track {
+        display: inline-flex;
+        align-items: center;
+        gap: 28px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        will-change: transform;
+      }
+
+      .ticker-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #93c5fd;
+      }
+
+      .ticker-star { color: #facc15; }
+
+      /* ================= STRUKTUR SECTION UMUM ================= */
+      .content-section {
+        position: relative;
+        z-index: 1;
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 96px 28px 20px;
+        scroll-margin-top: 25px;
+      }
+
+      .pb-80 { padding-bottom: 84px; }
+
+      .section-top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+
+      .pill-tag-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        border: 2px solid #0f172a;
+        box-shadow: 0 3px 0 #0f172a;
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+      }
+
+      .pill-tag-outline svg { width: 15px; height: 15px; color: #2563eb; }
+      .top-right-note { font-size: 13px; color: #475569; font-weight: 600; }
+
+      /* ================= 1. KONSEP ================= */
+      .concept-bento-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 22px;
+        align-items: stretch;
+      }
+
+      .concept-left-stack { display: flex; flex-direction: column; gap: 20px; }
+
+      .neo-white-box {
+        background: rgba(255, 255, 255, 0.96);
+        border: 2px solid #0f172a;
+        border-radius: 22px;
+        padding: 26px 28px;
+        box-shadow: 0 5px 0 #0f172a;
+        flex: 1;
+        scroll-margin-top: 105px;
+      }
+
+      .neo-white-box.is-visible:hover,
+      .stat-square-card.is-visible:hover,
+      .stat-wide-card.is-visible:hover,
+      .showcase-card.is-visible:hover {
+        box-shadow: 0 11px 0 #0f172a;
+      }
+
+      .inner-small-label {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 800;
+        color: #2563eb;
+        letter-spacing: 0.6px;
+        margin-bottom: 10px;
+      }
+
+      .neo-white-box p { font-size: 14.5px; line-height: 1.75; color: #334155; }
+
+      .concept-right-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+      .stat-square-card {
+        background: rgba(255, 255, 255, 0.96);
+        border: 2px solid #0f172a;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 5px 0 #0f172a;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .stat-icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        border: 1.5px solid #0f172a;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-shrink: 0;
+      }
+
+      .stat-icon-box svg { width: 18px; height: 18px; }
+      .blue-tint { background: #dbeafe; color: #2563eb; }
+      .red-tint { background: #fee2e2; color: #dc2626; }
+      .yellow-tint { background: #fef08a; color: #ca8a04; }
+      .pink-tint { background: #fce7f3; color: #db2777; }
+
+      .stat-big-value {
+        font-size: clamp(20px, 2.5vw, 24px);
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.5px;
+        margin-bottom: 4px;
+      }
+
+      .stat-sub-label { font-size: 12px; font-weight: 600; color: #64748b; }
+
+      .stat-wide-card {
+        grid-column: span 2;
+        background: rgba(255, 255, 255, 0.96);
+        border: 2px solid #0f172a;
+        border-radius: 20px;
+        padding: 18px 20px;
+        box-shadow: 0 5px 0 #0f172a;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .wide-left { display: flex; align-items: center; gap: 12px; }
+      .wide-left .stat-icon-box { margin-bottom: 0; }
+      .tiny-caps { display: block; font-size: 10px; font-weight: 800; color: #64748b; }
+      .wide-title { font-size: 14px; font-weight: 800; color: #0f172a; }
+
+      .mini-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        border: 1.5px solid #0f172a;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-decoration: none;
+        color: #0f172a;
+      }
+
+      .dot-green { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+
+      /* ================= 2 & 4. PERANCANGAN & DOKUMENTASI ================= */
+      .cards-three-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+
+      .showcase-card {
+        position: relative;
+        background: rgba(255, 255, 255, 0.98);
+        border: 2px solid #0f172a;
+        border-radius: 24px;
+        padding: 16px;
+        box-shadow: 0 6px 0 #0f172a;
+        display: flex;
+        flex-direction: column;
+        scroll-margin-top: 105px;
+        transform-style: preserve-3d;
+      }
+
+      .showcase-preview-box {
+        height: 165px;
+        border-radius: 16px;
+        border: 2px solid #0f172a;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .blue-grad { background: linear-gradient(135deg, #dbeafe, #eff6ff); color: #1d4ed8; }
+      .yellow-grad { background: linear-gradient(135deg, #fef08a, #fef9c3); color: #854d0e; }
+      .green-grad { background: linear-gradient(135deg, #dcfce7, #f0fdf4); color: #15803d; }
+
+      .preview-big-icon { width: 38px; height: 38px; transition: transform 0.35s ease; }
+      .showcase-card:hover .preview-big-icon { transform: scale(1.16) rotate(-5deg); }
+      .preview-code-text { font-size: 11px; font-weight: 800; letter-spacing: 0.8px; }
+
+      .doc-photo-frame {
+        height: 175px;
+        border-radius: 16px;
+        border: 2px solid #0f172a;
+        overflow: hidden;
+        background: #eff6ff;
+        margin-bottom: 16px;
+      }
+
+      .doc-photo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.45s ease;
+      }
+
+      .showcase-card:hover .doc-photo-frame img {
+        transform: scale(1.07);
+      }
+
+      .doc-fallback {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        height: 100%;
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        padding: 12px;
+      }
+
+      .doc-fallback svg { width: 26px; height: 26px; }
+      .showcase-body { display: flex; flex-direction: column; flex: 1; }
+
+      .date-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        align-self: flex-start;
+        background: #fff7ed;
+        border: 1.5px solid #fdba74;
+        color: #ea580c;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+
+      .date-chip svg { width: 12px; height: 12px; }
+      .showcase-body h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+      .blue-caption { font-size: 12.5px; font-weight: 700; color: #2563eb; margin-bottom: 12px; }
+
+      .mini-bullet-list {
+        list-style: disc;
+        padding-left: 18px;
+        font-size: 12.5px;
+        color: #475569;
+        line-height: 1.6;
+        margin-bottom: 18px;
+      }
+
+      .dual-btn-row { display: flex; gap: 8px; margin-top: auto; }
+
+      .btn-red-full {
+        margin-top: auto;
+        width: 100%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        background: #f93800;
+        color: #ffffff;
+        border: 2px solid #0f172a;
+        border-radius: 999px;
+        padding: 10px 16px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #0f172a;
+        transition: transform 0.15s ease;
+      }
+
+      .btn-red-full:hover { transform: translateY(-2px); }
+      .btn-red-full svg { width: 15px; height: 15px; }
+
+      .btn-outline-small {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #ffffff;
+        color: #0f172a;
+        border: 2px solid #0f172a;
+        border-radius: 999px;
+        padding: 10px 14px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 3px 0 #0f172a;
+        white-space: nowrap;
+      }
+
+      .btn-outline-small svg { width: 14px; height: 14px; }
+
+      /* ================= 3. PROGRAM (KARTU KODE) ================= */
+      .neo-code-card {
+        background: #ffffff;
+        border: 2.5px solid #0f172a;
+        border-radius: 24px;
+        box-shadow: 0 8px 0 #0f172a;
+        overflow: hidden;
+        will-change: transform;
+      }
+
+      .neo-code-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 20px;
+        background: #f1f5f9;
+        border-bottom: 2px solid #0f172a;
+        flex-wrap: wrap;
+      }
+
+      .code-title-left { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+      .c-dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #0f172a; flex-shrink: 0; }
+      .c-dot.red { background: #ef4444; }
+      .c-dot.yellow { background: #facc15; }
+      .c-dot.green { background: #22c55e; }
+      .code-title-left strong { margin-left: 6px; word-break: break-all; }
+
+      .btn-pill-copy {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #2563eb;
+        color: #ffffff;
+        border: 2px solid #0f172a;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 2px 0 #0f172a;
+      }
+
+      .btn-pill-copy svg { width: 14px; height: 14px; }
+
+      .neo-code-body {
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 22px;
+        font-family: "JetBrains Mono", "Courier New", monospace;
+        font-size: 13px;
+        line-height: 1.65;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* ================= 5. ANGGOTA TIM ================= */
+      .blue-banner-card {
+        position: relative;
+        background: #1d4ed8;
+        border: 3px solid #0f172a;
+        border-radius: 32px;
+        padding: 44px 40px;
+        color: #ffffff;
+        box-shadow: 0 8px 0 #0f172a;
+        overflow: hidden;
+      }
+
+      .banner-star-sticker {
+        position: absolute;
+        bottom: -14px;
+        left: -14px;
+        width: 68px;
+        height: 68px;
+        pointer-events: none;
+        will-change: transform;
+      }
+
+      .banner-big-title {
+        font-size: clamp(28px, 4.5vw, 42px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-bottom: 12px;
+      }
+
+      .banner-desc { font-size: 15px; color: #dbeafe; max-width: 560px; line-height: 1.6; margin-bottom: 24px; }
+
+      .banner-cta-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 30px; }
+
+      .btn-pill-yellow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #facc15;
+        color: #0f172a;
+        border: 2px solid #0f172a;
+        border-radius: 999px;
+        padding: 11px 22px;
+        font-size: 13.5px;
+        font-weight: 800;
+        text-decoration: none;
+        box-shadow: 0 3px 0 #0f172a;
+      }
+
+      .btn-pill-yellow svg { width: 16px; height: 16px; }
+
+      .banner-glass-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1.5px solid rgba(255, 255, 255, 0.45);
+        border-radius: 999px;
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .banner-glass-pill svg { width: 15px; height: 15px; }
+
+      .banner-inner-glass {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1.5px solid rgba(255, 255, 255, 0.3);
+        border-radius: 22px;
+        padding: 22px;
+        max-width: 680px;
+      }
+
+      .inner-glass-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        color: #bfdbfe;
+        margin-bottom: 14px;
+      }
+
+      .member-rows { display: flex; flex-direction: column; gap: 12px; }
+
+      .member-white-bar {
+        background: #ffffff;
+        color: #0f172a;
+        border: 2px solid #0f172a;
+        border-radius: 14px;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .member-white-bar.is-visible:hover {
+        transform: translateX(10px) scale(1.015);
+      }
+
+      .member-left { display: flex; align-items: center; gap: 12px; }
+
+      .member-num {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #2563eb;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .member-left strong { display: block; font-size: 14.5px; }
+      .member-left span { font-size: 12px; color: #64748b; font-weight: 600; }
+
+      .member-badge-pill {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1.5px solid #0f172a;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      /* ================= MODAL DETAIL POPUP ================= */
+      .neo-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(4px);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        z-index: 2000;
+      }
+
+      .neo-modal-overlay.show { display: flex; }
+
+      .neo-modal-box {
+        background: #ffffff;
+        border: 2.5px solid #0f172a;
+        border-radius: 24px;
+        max-width: 560px;
+        width: 100%;
+        max-height: 86vh;
+        overflow-y: auto;
+        padding: 22px;
+        box-shadow: 0 8px 0 #0f172a;
+        animation: modalBounceIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      @keyframes modalBounceIn {
+        from { opacity: 0; transform: scale(0.86) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+
+      .modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1.5px solid #e2e8f0;
+        margin-bottom: 16px;
+      }
+
+      .btn-close-modal {
+        background: #fee2e2;
+        border: 1.5px solid #0f172a;
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .modal-body { font-size: 13.5px; line-height: 1.65; color: #334155; }
+      .modal-body table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      .modal-body th, .modal-body td {
+        border: 1.5px solid #0f172a;
+        padding: 8px 10px;
+        text-align: left;
+        font-size: 12.5px;
+      }
+      .modal-body th { background: #f1f5f9; }
+      .modal-body ul, .modal-body ol { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
+
+      /* ================= RESPONSIF PENUH UNTUK SEMUA DEVICE ================= */
+      @media (max-width: 1120px) {
+        .navbar { top: 14px; padding: 0 16px; }
+        .pill-nav-wrapper { width: 100%; }
+        .mobile-top-bar { display: flex; }
+        .nav-mascot, .nav-pill-indicator, .nav-logo-item { display: none; }
+        .nav-link.active { background: #2563eb; }
+
+        .nav-menu {
+          position: fixed;
+          top: 72px;
+          left: 16px;
+          right: 16px;
+          border-radius: 22px;
+          flex-direction: column;
+          align-items: stretch;
+          padding: 14px;
+          display: none;
+          max-height: calc(100vh - 92px);
+          overflow-y: auto;
+        }
+
+        .nav-menu.active { display: flex; }
+
+        .nav-status-item {
+          margin-left: 0;
+          margin-top: 8px;
+          padding-left: 0;
+          padding-top: 10px;
+          border-left: none;
+          border-top: 1.5px solid #e2e8f0;
+        }
+
+        .dropdown-menu {
+          position: static;
+          opacity: 1;
+          visibility: visible;
+          transform: none;
+          background: #f8fafc;
+          border: 1.5px solid #e2e8f0;
+          box-shadow: none;
+          margin-top: 6px;
+        }
+      }
+
+      @media (max-width: 960px) {
+        .hero-section {
+          padding: 104px 22px 48px;
+          min-height: auto;
+        }
+
+        .hero-container {
+          grid-template-columns: 1fr;
+          gap: 44px;
+        }
+
+        .hero-right { order: 2; }
+        .concept-bento-grid { grid-template-columns: 1fr; }
+        .cards-three-grid { grid-template-columns: repeat(2, 1fr); }
+        .content-section { padding: 76px 22px 16px; }
+      }
+
+      @media (max-width: 700px) {
+        .cards-three-grid { grid-template-columns: 1fr; }
+        .blue-banner-card { padding: 30px 20px; border-radius: 26px; }
+        .banner-inner-glass { padding: 16px; }
+        .neo-white-box { padding: 20px; }
+      }
+
+      @media (max-width: 480px) {
+        .navbar { top: 10px; padding: 0 12px; }
+        .nav-menu { top: 66px; left: 12px; right: 12px; }
+        .hero-section { padding: 92px 16px 36px; }
+        .status-pill-inner { font-size: 9.5px; padding: 5px 12px; }
+        .hero-cta-group { flex-direction: column; align-items: stretch; }
+        .btn-pill-blue, .btn-pill-outline { width: 100%; }
+        .photo-inner-box { height: 345px; }
+        .sticker-sparkle { width: 36px; height: 36px; right: -8px; }
+        .sticker-sun { width: 42px; height: 42px; left: -10px; }
+        .content-section { padding: 64px 16px 12px; }
+        .concept-right-stats { grid-template-columns: 1fr; }
+        .stat-wide-card { grid-column: span 1; }
+        .dual-btn-row { flex-direction: column; }
+        .btn-outline-small { justify-content: center; }
+        .neo-code-body { padding: 16px; font-size: 11.5px; }
+        .member-white-bar { flex-direction: column; align-items: flex-start; }
+      }
+    </style>
+  </head>
+  <body class="intro-active">
+    <!-- Kursor Cyber Magnetik -->
+    <div class="cyber-cursor-dot" id="cyber-cursor-dot"></div>
+    <div class="cyber-cursor-ring" id="cyber-cursor-ring"></div>
+
+    <!-- Kanvas Jaringan Partikel IoT Interaktif -->
+    <canvas id="iot-bg-canvas"></canvas>
+
+    <!-- Garis Progres Scroll di Paling Atas -->
+    <div class="scroll-progress-track">
+      <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+    </div>
+
+    <!-- ================= OVERLAY INTRO (VERSI AWAL) ================= -->
+    <div class="intro-overlay" id="intro-overlay">
+      <div class="loading-stage" id="loading-stage">
+        <div class="tech-container">
+          <div class="tech-logo html">HTML</div>
+          <div class="tech-logo css">CSS</div>
+          <div class="tech-logo js">JS</div>
+          <div class="tech-logo esp">ESP32</div>
+          <div class="tech-logo iot">IoT</div>
+        </div>
+
+        <h1 id="typing-text"></h1>
+        <p class="loading-subtitle" id="loading-subtitle">INITIALIZING IOT SYSTEM...</p>
+
+        <div class="loading-bar">
+          <div class="progress" id="progress-bar"></div>
+        </div>
+        <p id="percentage">0%</p>
+      </div>
+
+      <div class="hero-splash-logo" id="hero-splash-logo">
+        <svg
+          viewBox="0 0 325 85"
+          style="width: 100%; height: auto; overflow: visible"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="splashFadeLeft" x1="100%" y1="0%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="splashFadeRight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="splashFadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="splashFadeUp" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#2563eb" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#2563eb" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <rect
+            class="anim-line-h"
+            style="transform-origin: 68px 35px"
+            x="6"
+            y="34.2"
+            width="62"
+            height="2.6"
+            fill="url(#splashFadeLeft)"
+          />
+          <rect
+            class="anim-line-v"
+            style="transform-origin: 94px 46px"
+            x="92.8"
+            y="46"
+            width="2.6"
+            height="35"
+            fill="url(#splashFadeDown)"
+          />
+          <rect
+            class="anim-line-v"
+            style="transform-origin: 213px 36px"
+            x="211.8"
+            y="4"
+            width="3.2"
+            height="32"
+            fill="url(#splashFadeUp)"
+          />
+          <rect
+            class="anim-line-h"
+            style="transform-origin: 257px 35px"
+            x="257"
+            y="34.2"
+            width="60"
+            height="2.6"
+            fill="url(#splashFadeRight)"
+          />
+
+          <text
+            class="splash-dark-fill"
+            x="68"
+            y="50"
+            font-family="'Orbitron', 'Segoe UI', sans-serif"
+            font-size="22"
+            font-weight="700"
+            letter-spacing="2.5"
+          >
+            ABSENSI
+          </text>
+          <text
+            class="splash-blue-fill"
+            x="210.889"
+            y="50"
+            font-family="'Orbitron', 'Segoe UI', sans-serif"
+            font-size="22"
+            font-weight="700"
+            letter-spacing="2"
+          >
+            IOT
+          </text>
+          <text
+            class="splash-sub-fill"
+            x="100"
+            y="67"
+            font-family="'Segoe UI', Arial, sans-serif"
+            font-size="8.5"
+            font-weight="700"
+            letter-spacing="5.8"
+          >
+            SMART SYSTEM
+          </text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ================= NAVBAR KAPSUL INTERAKTIF & RESPONSIF ================= -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="pill-nav-wrapper">
+          <div class="mobile-top-bar">
+            <a href="#beranda" id="mobile-logo-target" style="text-decoration: none">
+              <svg viewBox="0 0 325 85" class="mobile-brand-svg" xmlns="http://www.w3.org/2000/svg">
+                <text
+                  x="16"
+                  y="52"
+                  fill="#0f172a"
+                  font-family="'Orbitron', 'Segoe UI', sans-serif"
+                  font-size="26"
+                  font-weight="700"
+                  letter-spacing="2"
+                >
+                  ABSENSI
+                </text>
+                <text
+                  x="182"
+                  y="52"
+                  fill="#2563eb"
+                  font-family="'Orbitron', 'Segoe UI', sans-serif"
+                  font-size="26"
+                  font-weight="700"
+                  letter-spacing="2"
+                >
+                  IOT
+                </text>
+              </svg>
+            </a>
+
+            <div style="display: flex; align-items: center; gap: 8px">
+              <div class="device-status">
+                <span class="status-dot"></span>
+                <span>ESP32</span>
+              </div>
+              <button class="hamburger" id="hamburger" aria-label="Buka Menu">
+                <i data-lucide="menu"></i>
+              </button>
+            </div>
+          </div>
+
+          <ul class="nav-menu" id="nav-menu">
+            <div class="nav-mascot" id="nav-mascot">
+              <div class="mascot-head">
+                <span class="eye left"></span>
+                <span class="eye right"></span>
+                <span class="mouth"></span>
+              </div>
+              <div class="mascot-diamond"></div>
+            </div>
+
+            <div class="nav-pill-indicator" id="nav-pill-indicator"></div>
+
+            <li class="nav-logo-item">
+              <a
+                href="#beranda"
+                class="nav-logo custom-svg-logo nav-logo-hidden"
+                id="navbar-logo-target"
+              >
+                <svg
+                  viewBox="0 0 325 85"
+                  class="logo-svg"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <defs>
+                    <linearGradient id="fadeLeft" x1="100%" y1="0%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.95" />
+                      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="fadeRight" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.95" />
+                      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="fadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#0f172a" stop-opacity="0.9" />
+                      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="fadeUp" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.95" />
+                      <stop offset="100%" stop-color="#2563eb" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+
+                  <rect x="6" y="34.2" width="62" height="2.6" fill="url(#fadeLeft)" />
+                  <rect x="92.8" y="46" width="2.6" height="35" fill="url(#fadeDown)" />
+                  <rect x="211.8" y="4" width="3.2" height="32" fill="url(#fadeUp)" />
+                  <rect x="257" y="34.2" width="60" height="2.6" fill="url(#fadeRight)" />
+
+                  <text
+                    x="68"
+                    y="50"
+                    fill="#0f172a"
+                    font-family="'Orbitron', 'Segoe UI', sans-serif"
+                    font-size="22"
+                    font-weight="700"
+                    letter-spacing="2.5"
+                  >
+                    ABSENSI
+                  </text>
+                  <text
+                    x="210.889"
+                    y="50"
+                    fill="#2563eb"
+                    font-family="'Orbitron', 'Segoe UI', sans-serif"
+                    font-size="22"
+                    font-weight="700"
+                    letter-spacing="2"
+                  >
+                    IOT
+                  </text>
+                  <text
+                    x="100"
+                    y="67"
+                    fill="#64748b"
+                    font-family="'Segoe UI', Arial, sans-serif"
+                    font-size="8.5"
+                    font-weight="700"
+                    letter-spacing="5.8"
+                  >
+                    SMART SYSTEM
+                  </text>
+                </svg>
+              </a>
+            </li>
+
+            <li><a href="#beranda" class="nav-link active">Beranda</a></li>
+
+            <li class="dropdown">
+              <a href="#konsep" class="nav-link dropdown-toggle">
+                Konsep <i data-lucide="chevron-down" class="arrow"></i>
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a href="#deskripsi"><i data-lucide="file-text"></i> Deskripsi</a>
+                </li>
+                <li>
+                  <a href="#prinsip-kerja"><i data-lucide="git-branch"></i> Prinsip Kerja</a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="dropdown">
+              <a href="#perancangan" class="nav-link dropdown-toggle">
+                Perancangan <i data-lucide="chevron-down" class="arrow"></i>
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a href="#alat-bahan"><i data-lucide="box"></i> Alat & Bahan</a>
+                </li>
+                <li>
+                  <a href="#langkah-kerja"><i data-lucide="list-checks"></i> Langkah Kerja</a>
+                </li>
+                <li>
+                  <a href="#wiring"><i data-lucide="circuit-board"></i> Wiring</a>
+                </li>
+              </ul>
+            </li>
+
+            <li><a href="#program" class="nav-link">Program</a></li>
+            <li><a href="#dokumentasi" class="nav-link">Dokumentasi</a></li>
+            <li><a href="#anggota" class="nav-link">Anggota</a></li>
+
+            <li class="nav-status-item">
+              <div class="device-status">
+                <span class="status-dot"></span>
+                <span>ESP32</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ================= 0. BERANDA ================= -->
+    <main id="beranda" class="hero-section">
+      <div class="hero-ambient-glow"></div>
+
+      <div class="hero-container" id="hero-parallax-container">
+        <div class="hero-left">
+          <div class="gradient-border-badge home-animate-item delay-1">
+            <div class="status-pill-inner">
+              <span class="pill-dot"></span>
+              <span>SISTEM KEHADIRAN OTOMATIS • ESP32 & RFID RC522</span>
+            </div>
+          </div>
+
+          <p class="hero-kicker home-animate-item delay-2">
+            <i data-lucide="cpu"></i> Proyek Mikrokontroler & IoT
+          </p>
+
+          <h1 class="hero-main-title home-animate-item delay-2">Absensi IoT</h1>
+
+          <h2 class="hero-blue-subtitle home-animate-item delay-3">
+            Smart Attendance System / ESP32-WROOM-32 &
+            <br />
+            RFID RC522 + LCD I2C
+          </h2>
+
+          <blockquote class="hero-quote home-animate-item delay-4">
+            “Sistem absensi otomatis berbasis IoT yang menggunakan kartu RFID
+            untuk mencatat kehadiran siswa dan menyimpan data secara online
+            melalui Google Sheets.”
+          </blockquote>
+
+          <div class="hero-cta-group home-animate-item delay-5">
+            <a href="#konsep" class="btn-pill-blue magnetic-btn">
+              <i data-lucide="play-circle"></i> Mulai Eksplorasi
+            </a>
+            <a href="#dokumentasi" class="btn-pill-outline magnetic-btn">
+              Lihat Dokumentasi <i data-lucide="arrow-down"></i>
+            </a>
+          </div>
+
+          <div class="hero-footer-info home-animate-item delay-6">
+            <i data-lucide="code-2"></i>
+            <span>Firmware C++ (Arduino IDE) • Google Apps Script & Sheets</span>
+          </div>
+        </div>
+
+        <div class="hero-right home-animate-item delay-4">
+          <div class="rfid-radar-ring"></div>
+          <div class="rfid-radar-ring ring-2"></div>
+
+          <div class="device-frame-wrapper" id="hero-3d-card">
+            <div class="bg-blue-circle" id="hero-3d-orb"></div>
+
+            <svg class="sticker-sparkle" viewBox="0 0 60 60" fill="none">
+              <path
+                d="M30 2C31.5 18 42 28.5 58 30C42 31.5 31.5 42 30 58C28.5 42 18 31.5 2 30C18 28.5 28.5 18 30 2Z"
+                fill="#ef4444"
+                stroke="#0f172a"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+            </svg>
+
+            <div class="photo-outer-card">
+              <div class="card-glare" id="hero-card-glare"></div>
+              <div class="photo-inner-box">
+                <img
+                  src="img/alat-iot.jpg"
+                  alt="Rangkaian Alat Absensi IoT"
+                  class="device-photo"
+                  onerror="this.style.display='none'; document.getElementById('fallback-hardware').style.display='flex';"
+                />
+
+                <div class="fallback-hardware" id="fallback-hardware">
+                  <div class="hw-badge">PROTOTYPE v1.0 • LIVE SIMULATOR</div>
+                  <div class="hw-icon-circle" id="hw-icon-circle">
+                    <i data-lucide="nfc"></i>
+                  </div>
+                  <h4 id="hw-status-title">READY TO SCAN</h4>
+                  <p id="hw-status-desc">Klik tombol untuk uji tap kartu RFID</p>
+                  <button type="button" class="btn-mini-tap" id="btn-tap-sim">
+                    <i data-lucide="credit-card"></i> Simulasi Tap Kartu
+                  </button>
+
+                  <div class="live-sheets-feed">
+                    <div class="sheets-feed-head">
+                      <span>GOOGLE SHEETS LOG</span>
+                      <span>● LIVE</span>
+                    </div>
+                    <div class="sheets-feed-list" id="sheets-feed-list">
+                      <div class="sheets-feed-item">
+                        <span>Menunggu kartu...</span>
+                        <span>--:--</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="photo-caption-pill">
+                  <span>ESP32 + RFID RC522 + LCD I2C</span>
+                  <span class="caption-dot"></span>
+                </div>
+              </div>
+            </div>
+
+            <svg class="sticker-sun" viewBox="0 0 64 64" fill="none">
+              <path
+                d="M32 4L37 14L48 11L47 22L57 27L50 36L56 46L45 48L44 59L34 54L26 61L22 50L11 52L14 41L5 34L13 26L9 15L20 16L24 6L32 4Z"
+                fill="#facc15"
+                stroke="#0f172a"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+              <circle cx="27" cy="30" r="2.2" fill="#0f172a" />
+              <circle cx="37" cy="30" r="2.2" fill="#0f172a" />
+              <path
+                d="M27 36C29 38.5 35 38.5 37 36"
+                stroke="#0f172a"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= PITA BERJALAN DINAMIS SAAT SCROLL ================= -->
+    <div class="iot-ticker-strip" aria-hidden="true">
+      <div class="iot-ticker-track" id="iot-ticker-track">
+        <span class="ticker-badge"><span class="ticker-star">✦</span> ESP32-WROOM-32 DUAL CORE</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> RFID RC522 13.56 MHZ</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> REAL-TIME GOOGLE SHEETS SYNC</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> LCD I2C 16x2 DISPLAY</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> SMART ATTENDANCE SYSTEM</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> ESP32-WROOM-32 DUAL CORE</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> RFID RC522 13.56 MHZ</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> REAL-TIME GOOGLE SHEETS SYNC</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> LCD I2C 16x2 DISPLAY</span>
+        <span class="ticker-badge"><span class="ticker-star">✦</span> SMART ATTENDANCE SYSTEM</span>
+      </div>
+    </div>
+
+    <!-- ================= 1. KONSEP ================= -->
+    <section id="konsep" class="content-section velocity-warp-target">
+      <div class="section-top-bar scroll-reveal">
+        <div class="pill-tag-outline">
+          <i data-lucide="lightbulb"></i> <span>KONSEP & PRINSIP KERJA</span>
+        </div>
+        <p class="top-right-note">
+          Arsitektur dasar dan alur pemrosesan data sistem presensi pintar
+        </p>
+      </div>
+
+      <div class="concept-bento-grid">
+        <div class="concept-left-stack">
+          <div id="deskripsi" class="neo-white-box tilt-3d-card scroll-reveal from-left sr-delay-1">
+            <span class="inner-small-label">01 • DESKRIPSI SISTEM</span>
+            <p>
+              <strong>Sistem Absensi IoT</strong> merupakan perangkat pencatat
+              kehadiran otomatis berbasis mikrokontroler
+              <strong>ESP32-WROOM-32</strong> dan modul pembaca
+              <strong>RFID RC522</strong>. Sistem ini menggunakan kartu RFID
+              sebagai identitas siswa. Data kehadiran dikirim melalui jaringan
+              Wi-Fi dan disimpan secara otomatis ke Google Sheets.
+            </p>
+          </div>
+
+          <div id="prinsip-kerja" class="neo-white-box tilt-3d-card scroll-reveal from-left sr-delay-2">
+            <span class="inner-small-label">02 • PRINSIP KERJA ALAT</span>
+            <p>
+              Saat kartu RFID ditempelkan pada sensor RC522, UID kartu dibaca
+              oleh ESP32 melalui komunikasi SPI. Selanjutnya ESP32 memproses
+              data kartu, menampilkan informasi melalui LCD I2C, kemudian
+              mengirimkan data absensi melalui Wi-Fi menggunakan Google Apps
+              Script agar tersimpan di Google Sheets.
+            </p>
+          </div>
+        </div>
+
+        <div class="concept-right-stats">
+          <div class="stat-square-card tilt-3d-card scroll-reveal zoom-pop sr-delay-1">
+            <div class="stat-icon-box blue-tint">
+              <i data-lucide="cpu"></i>
+            </div>
+            <div class="stat-big-value count-up" data-target="240" data-suffix=" MHz">240 MHz</div>
+            <div class="stat-sub-label">ESP32-WROOM-32</div>
+          </div>
+
+          <div class="stat-square-card tilt-3d-card scroll-reveal zoom-pop sr-delay-2">
+            <div class="stat-icon-box red-tint">
+              <i data-lucide="radio"></i>
+            </div>
+            <div class="stat-big-value count-up" data-target="13.56" data-decimals="2" data-suffix=" MHz">13.56 MHz</div>
+            <div class="stat-sub-label">Frekuensi RFID RC522</div>
+          </div>
+
+          <div class="stat-square-card tilt-3d-card scroll-reveal zoom-pop sr-delay-3">
+            <div class="stat-icon-box yellow-tint">
+              <i data-lucide="monitor"></i>
+            </div>
+            <div class="stat-big-value">LCD I2C</div>
+            <div class="stat-sub-label">Tampilan Status Langsung</div>
+          </div>
+
+          <div class="stat-square-card tilt-3d-card scroll-reveal zoom-pop sr-delay-4">
+            <div class="stat-icon-box pink-tint">
+              <i data-lucide="sheet"></i>
+            </div>
+            <div class="stat-big-value">Sheets</div>
+            <div class="stat-sub-label">Database Online Otomatis</div>
+          </div>
+
+          <div class="stat-wide-card tilt-3d-card scroll-reveal from-right sr-delay-5">
+            <div class="wide-left">
+              <div class="stat-icon-box red-tint">
+                <i data-lucide="git-branch"></i>
+              </div>
+              <div>
+                <span class="tiny-caps">ALUR KOMUNIKASI</span>
+                <div class="wide-title">RFID → ESP32 → LCD & Google Sheets</div>
+              </div>
+            </div>
+            <a href="#perancangan" class="mini-pill-btn">
+              <span class="dot-green"></span> Detail Rangkaian
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2. PERANCANGAN ================= -->
+    <section id="perancangan" class="content-section velocity-warp-target">
+      <div class="section-top-bar scroll-reveal">
+        <div class="pill-tag-outline">
+          <i data-lucide="wrench"></i> <span>PERANCANGAN HARDWARE</span>
+        </div>
+        <p class="top-right-note">
+          Alat & bahan utama, langkah perakitan, serta skema koneksi pin (wiring)
+        </p>
+      </div>
+
+      <div class="cards-three-grid">
+        <div id="alat-bahan" class="showcase-card tilt-3d-card scroll-reveal from-left sr-delay-1">
+          <div class="showcase-preview-box blue-grad">
+            <i data-lucide="box" class="preview-big-icon"></i>
+            <span class="preview-code-text">KOMPONEN & PLATFORM</span>
+          </div>
+          <div class="showcase-body">
+            <span class="date-chip"><i data-lucide="layers"></i> Tahap 01</span>
+            <h3>Alat & Bahan Rangkaian</h3>
+            <p class="blue-caption">
+              ESP32-WROOM-32, RFID RC522, LCD I2C
+            </p>
+            <ul class="mini-bullet-list">
+              <li>Mikrokontroler ESP32 dan modul RFID RC522</li>
+              <li>LCD I2C, breadboard, dan kabel jumper</li>
+              <li>Kabel USB dan kartu RFID</li>
+              <li>Jaringan Wi-Fi dan Google Sheets</li>
+            </ul>
+            <button
+              type="button"
+              class="btn-red-full"
+              onclick="openDetailModal('alat')"
+            >
+              <i data-lucide="eye"></i> Lihat Daftar Komponen
+            </button>
+          </div>
+        </div>
+
+        <div id="langkah-kerja" class="showcase-card tilt-3d-card scroll-reveal zoom-pop sr-delay-2">
+          <div class="showcase-preview-box yellow-grad">
+            <i data-lucide="list-checks" class="preview-big-icon"></i>
+            <span class="preview-code-text">5 LANGKAH PEMBUATAN</span>
+          </div>
+          <div class="showcase-body">
+            <span class="date-chip"><i data-lucide="settings"></i> Tahap 02</span>
+            <h3>Langkah Kerja Pembuatan</h3>
+            <p class="blue-caption">
+              Perakitan SPI/I2C dan Integrasi Google Sheets
+            </p>
+            <ul class="mini-bullet-list">
+              <li>Merangkai ESP32, RFID RC522, dan LCD I2C</li>
+              <li>Memprogram pembacaan UID kartu RFID</li>
+              <li>Menghubungkan ESP32 ke jaringan Wi-Fi</li>
+              <li>Mengintegrasikan Google Apps Script</li>
+              <li>Menguji pengiriman data ke Google Sheets</li>
+            </ul>
+            <button
+              type="button"
+              class="btn-red-full"
+              onclick="openDetailModal('langkah')"
+            >
+              <i data-lucide="eye"></i> Lihat Urutan Langkah
+            </button>
+          </div>
+        </div>
+
+        <div id="wiring" class="showcase-card tilt-3d-card scroll-reveal from-right sr-delay-3">
+          <div class="showcase-preview-box green-grad">
+            <i data-lucide="circuit-board" class="preview-big-icon"></i>
+            <span class="preview-code-text">PINOUT MAPPING ESP32</span>
+          </div>
+          <div class="showcase-body">
+            <span class="date-chip"><i data-lucide="cpu"></i> Tahap 03</span>
+            <h3>Skema Wiring & Pinout</h3>
+            <p class="blue-caption">
+              SPI RFID RC522 & I2C LCD pada ESP32
+            </p>
+            <ul class="mini-bullet-list">
+              <li>RFID SS → GPIO 21 | RST → GPIO 22</li>
+              <li>RFID SCK → 18 | MISO → 19 | MOSI → 23</li>
+              <li>LCD SDA → GPIO 4 | SCL → GPIO 15</li>
+            </ul>
+            <div class="dual-btn-row">
+              <button
+                type="button"
+                class="btn-red-full"
+                onclick="openDetailModal('wiring')"
+              >
+                <i data-lucide="eye"></i> Tabel Wiring
+              </button>
+              <a href="#program" class="btn-outline-small">
+                Kode <i data-lucide="arrow-down-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. PROGRAM ================= -->
+    <section id="program" class="content-section velocity-warp-target">
+      <div class="section-top-bar scroll-reveal">
+        <div class="pill-tag-outline">
+          <i data-lucide="code-2"></i> <span>PROGRAM MIKROKONTROLER</span>
+        </div>
+        <p class="top-right-note">
+          Firmware ESP32 untuk pembacaan RFID, tampilan LCD,
+          koneksi Wi-Fi, dan pengiriman data ke Google Sheets
+        </p>
+      </div>
+
+      <div class="neo-code-card scroll-reveal zoom-pop sr-delay-1" id="scroll-code-card">
+        <div class="neo-code-header">
+          <div class="code-title-left">
+            <span class="c-dot red"></span>
+            <span class="c-dot yellow"></span>
+            <span class="c-dot green"></span>
+            <strong>absensi_iot_gsheets.ino</strong>
+          </div>
+          <button type="button" class="btn-pill-copy" id="btn-copy-code">
+            <i data-lucide="copy"></i> <span id="copy-text">Salin Kode</span>
+          </button>
+        </div>
+
+        <pre class="neo-code-body"><code id="esp32-code">#include &lt;SPI.h&gt;
+#include &lt;MFRC522.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;LiquidCrystal_I2C.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+
+// Konfigurasi Pin RFID RC522 (SPI)
+#define SS_PIN  21
+#define RST_PIN 22
+
+// Konfigurasi Pin LCD I2C
+#define LCD_SDA 4
+#define LCD_SCL 15
+
+// Kredensial Wi-Fi & URL Google Apps Script
+const char* ssid      = "NAMA_WIFI_KAMU";
+const char* password  = "PASSWORD_WIFI";
+String GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/ID_DEPLOYMENT_KAMU/exec";
+
+MFRC522 rfid(SS_PIN, RST_PIN);
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+  Serial.begin(115200);
+
+  // Inisialisasi I2C LCD pada GPIO 4 (SDA) & GPIO 15 (SCL)
+  Wire.begin(LCD_SDA, LCD_SCL);
+  lcd.init();
+  lcd.backlight();
+  lcd.setCursor(0, 0);
+  lcd.print("Menghubungkan");
+  lcd.setCursor(0, 1);
+  lcd.print("Wi-Fi...");
+
+  // Inisialisasi SPI & RFID RC522
+  SPI.begin();
+  rfid.PCD_Init();
+
+  // Koneksi ke Wi-Fi
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nWi-Fi Terhubung!");
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("ABSENSI IOT SIAP");
+  lcd.setCursor(0, 1);
+  lcd.print("Tempelkan Kartu");
+}
+
+void loop() {
+  // Cek apakah ada kartu RFID yang ditempelkan
+  if (!rfid.PICC_IsNewCardPresent() || !rfid.PICC_ReadCardSerial()) {
+    return;
+  }
+
+  // Membaca UID Kartu RFID
+  String uidString = "";
+  for (byte i = 0; i < rfid.uid.size; i++) {
+    uidString += String(rfid.uid.uidByte[i] < 0x10 ? "0" : "");
+    uidString += String(rfid.uid.uidByte[i], HEX);
+    if (i < rfid.uid.size - 1) uidString += ":";
+  }
+  uidString.toUpperCase();
+
+  Serial.println("UID Terbaca: " + uidString);
+
+  // Tampilkan proses pengiriman pada LCD I2C
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Mengirim Data...");
+  lcd.setCursor(0, 1);
+  lcd.print("UID:" + uidString);
+
+  // Kirim data UID ke Google Sheets melalui Google Apps Script
+  if (WiFi.status() == WL_CONNECTED) {
+    HTTPClient http;
+    String urlFinal = GOOGLE_SCRIPT_URL + "?uid=" + uidString;
+
+    http.begin(urlFinal.c_str());
+    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+    int httpCode = http.GET();
+
+    lcd.clear();
+    if (httpCode > 0) {
+      String payload = http.getString();
+      Serial.println("Respon Server: " + payload);
+      lcd.setCursor(0, 0);
+      lcd.print("ABSEN BERHASIL!");
+      lcd.setCursor(0, 1);
+      lcd.print(uidString);
+    } else {
+      Serial.println("Gagal mengirim data");
+      lcd.setCursor(0, 0);
+      lcd.print("GAGAL KIRIM!");
+      lcd.setCursor(0, 1);
+      lcd.print("Cek Koneksi");
+    }
+    http.end();
+  }
+
+  rfid.PICC_HaltA();
+  rfid.PCD_StopCrypto1();
+  delay(2000);
+
+  // Kembali ke tampilan standby
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("ABSENSI IOT SIAP");
+  lcd.setCursor(0, 1);
+  lcd.print("Tempelkan Kartu");
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 4. DOKUMENTASI ================= -->
+    <section id="dokumentasi" class="content-section velocity-warp-target">
+      <div class="section-top-bar scroll-reveal">
+        <div class="pill-tag-outline">
+          <i data-lucide="camera"></i> <span>DOKUMENTASI & AKTIVITAS</span>
+        </div>
+        <p class="top-right-note">
+          Dokumentasi perakitan rangkaian, pengujian pembacaan kartu, dan hasil alat
+        </p>
+      </div>
+
+      <div class="cards-three-grid">
+        <div class="showcase-card tilt-3d-card scroll-reveal from-left sr-delay-1">
+          <div class="doc-photo-frame">
+            <img
+              src="img/doc-1.jpg"
+              alt="Perakitan Alat"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="doc-fallback">
+              <i data-lucide="image"></i>
+              <span>Simpan foto di img/doc-1.jpg</span>
+            </div>
+          </div>
+          <div class="showcase-body">
+            <span class="date-chip"><i data-lucide="calendar"></i> Dokumentasi 01</span>
+            <h3>Perakitan Rangkaian Breadboard</h3>
+            <p class="blue-caption">Pemasangan pin SPI RFID & I2C LCD pada ESP32</p>
+          </div>
+        </div>
+
+        <div class="showcase-card tilt-3d-card scroll-reveal zoom-pop sr-delay-2">
+          <div class="doc-photo-frame">
+            <img
+              src="img/doc-2.jpg"
+              alt="Uji Serial Monitor"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="doc-fallback">
+              <i data-lucide="image"></i>
+              <span>Simpan foto di img/doc-2.jpg</span>
+            </div>
+          </div>
+          <div class="showcase-body">
+            <span class="date-chip"><i data-lucide="calendar"></i> Dokumentasi 02</span>
+            <h3>Pengujian Pembacaan UID Kartu</h3>
+            <p class="blue-caption">Kalibrasi sensor RFID RC522 di Arduino IDE</p>
+          </div>
+        </div>
+
+        <div class="showcase-card tilt-3d-card scroll-reveal from-right sr-delay-3">
+          <div class="doc-photo-frame">
+            <img
+              src="img/doc-3.jpg"
+              alt="Pengujian Sistem Absensi"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="doc-fallback">
+              <i data-lucide="image"></i>
+              <span>Simpan foto di img/doc-3.jpg</span>
+            </div>
+          </div>
+          <div class="showcase-body">
+            <span class="date-chip"><i data-lucide="calendar"></i> Dokumentasi 03</span>
+            <h3>Pengujian Sistem Absensi</h3>
+            <p class="blue-caption">
+              Pengujian RFID, tampilan LCD, dan penyimpanan data Google Sheets
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. ANGGOTA TIM ================= -->
+    <section id="anggota" class="content-section pb-80 velocity-warp-target">
+      <div class="blue-banner-card scroll-reveal zoom-pop">
+        <svg class="banner-star-sticker" id="banner-star-sticker" viewBox="0 0 60 60" fill="none">
+          <path
+            d="M30 3L37 20L55 21L41 33L46 51L30 41L14 51L19 33L5 21L23 20L30 3Z"
+            fill="#f43f5e"
+            stroke="#0f172a"
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <div class="banner-top-content scroll-reveal sr-delay-1">
+          <h2 class="banner-big-title">Tim Pengembang Proyek.</h2>
+          <p class="banner-desc">
+            Kolaborasi perancangan perangkat keras ESP32-WROOM-32, pemrograman
+            sensor RFID RC522 & LCD I2C, serta integrasi database Google Sheets.
+          </p>
+
+          <div class="banner-cta-row">
+            <a href="#beranda" class="btn-pill-yellow magnetic-btn">
+              <i data-lucide="arrow-up"></i> Kembali ke Atas
+            </a>
+            <span class="banner-glass-pill">
+              <i data-lucide="users"></i> Kelompok Proyek IoT • 2026
+            </span>
+          </div>
+        </div>
+
+        <div class="banner-inner-glass scroll-reveal sr-delay-2">
+          <span class="inner-glass-label">DAFTAR ANGGOTA KELOMPOK</span>
+
+          <div class="member-rows">
+            <div class="member-white-bar scroll-reveal from-left sr-delay-1">
+              <div class="member-left">
+                <span class="member-num">01</span>
+                <div>
+                  <strong>Nama Anggota 1</strong>
+                  <span>Hardware & Wiring Engineer</span>
+                </div>
+              </div>
+              <span class="member-badge-pill">ESP32, RC522 & LCD</span>
+            </div>
+
+            <div class="member-white-bar scroll-reveal from-left sr-delay-2">
+              <div class="member-left">
+                <span class="member-num">02</span>
+                <div>
+                  <strong>Nama Anggota 2</strong>
+                  <span>Firmware & Google Sheets Developer</span>
+                </div>
+              </div>
+              <span class="member-badge-pill">Arduino & Apps Script</span>
+            </div>
+
+            <div class="member-white-bar scroll-reveal from-left sr-delay-3">
+              <div class="member-left">
+                <span class="member-num">03</span>
+                <div>
+                  <strong>Nama Anggota 3</strong>
+                  <span>Web UI & Dokumentasi</span>
+                </div>
+              </div>
+              <span class="member-badge-pill">Frontend & Laporan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ================= MODAL POPUP DETAIL PERANCANGAN ================= -->
+    <div class="neo-modal-overlay" id="detail-modal">
+      <div class="neo-modal-box">
+        <div class="modal-head">
+          <h3 id="modal-title">Detail Perancangan</h3>
+          <button type="button" class="btn-close-modal" id="btn-close-modal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <script>
+      lucide.createIcons();
+
+      // ================= CYBER MAGNETIC CURSOR =================
+      const cursorDot = document.getElementById("cyber-cursor-dot");
+      const cursorRing = document.getElementById("cyber-cursor-ring");
+      let ringX = 0, ringY = 0, targetMouseX = 0, targetMouseY = 0;
+
+      window.addEventListener("mousemove", (e) => {
+        targetMouseX = e.clientX;
+        targetMouseY = e.clientY;
+        if (cursorDot) {
+          cursorDot.style.left = `${targetMouseX}px`;
+          cursorDot.style.top = `${targetMouseY}px`;
+        }
+      });
+
+      function animateCursorRing() {
+        ringX += (targetMouseX - ringX) * 0.18;
+        ringY += (targetMouseY - ringY) * 0.18;
+        if (cursorRing) {
+          cursorRing.style.left = `${ringX}px`;
+          cursorRing.style.top = `${ringY}px`;
+        }
+        requestAnimationFrame(animateCursorRing);
+      }
+      animateCursorRing();
+
+      document.querySelectorAll("a, button, .showcase-card, .neo-white-box").forEach((el) => {
+        el.addEventListener("mouseenter", () => cursorRing?.classList.add("hover-active"));
+        el.addEventListener("mouseleave", () => cursorRing?.classList.remove("hover-active"));
+      });
+
+      // ================= MAGNETIC BUTTON EFFECT =================
+      document.querySelectorAll(".magnetic-btn").forEach((btn) => {
+        btn.addEventListener("mousemove", (e) => {
+          if (window.innerWidth <= 960) return;
+          const rect = btn.getBoundingClientRect();
+          const offsetX = (e.clientX - rect.left - rect.width / 2) * 0.28;
+          const offsetY = (e.clientY - rect.top - rect.height / 2) * 0.28;
+          btn.style.transform = `translate(${offsetX}px, ${offsetY - 2}px)`;
+        });
+
+        btn.addEventListener("mouseleave", () => {
+          btn.style.transform = "translate(0px, 0px)";
+        });
+      });
+
+      // ================= INTERACTIVE IOT PARTICLE NETWORK CANVAS =================
+      const canvas = document.getElementById("iot-bg-canvas");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      let mouse = { x: null, y: null };
+      let scrollBoost = 0;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = window.innerWidth < 768 ? 28 : 56;
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          r: Math.random() * 2.2 + 1.2,
+        }));
+      }
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("mousemove", (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+
+      function renderParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy - scrollBoost * 0.2;
+
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+          if (p.y < 0) p.y = canvas.height;
+          if (p.y > canvas.height) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(37, 99, 235, 0.45)";
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(37, 99, 235, ${0.2 * (1 - dist / 130)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+
+          if (mouse.x !== null && window.innerWidth > 960) {
+            const mDist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+            if (mDist < 160) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `rgba(14, 165, 233, ${0.42 * (1 - mDist / 160)})`;
+              ctx.lineWidth = 1.3;
+              ctx.stroke();
+            }
+          }
+        }
+
+        scrollBoost *= 0.92;
+        requestAnimationFrame(renderParticles);
+      }
+      renderParticles();
+
+      // ================= INTRO SEQUENCE (VERSI AWAL) =================
+      let progress = 0;
+      const introOverlay = document.getElementById("intro-overlay");
+      const loadingStage = document.getElementById("loading-stage");
+      const progressBar = document.getElementById("progress-bar");
+      const percentage = document.getElementById("percentage");
+      const subtitle = document.getElementById("loading-subtitle");
+      const heroSplashLogo = document.getElementById("hero-splash-logo");
+      const navbarLogoTarget = document.getElementById("navbar-logo-target");
+      const mobileLogoTarget = document.getElementById("mobile-logo-target");
+
+      const text = "Welcome To My Project";
+      const typingText = document.getElementById("typing-text");
+      let charIndex = 0;
+
+      function typeText() {
+        if (charIndex < text.length) {
+          typingText.textContent += text.charAt(charIndex);
+          charIndex++;
+          setTimeout(typeText, 95);
+        }
+      }
+      typeText();
+
+      const loadingInterval = setInterval(() => {
+        progress++;
+        progressBar.style.width = progress + "%";
+        percentage.textContent = progress + "%";
+
+        if (progress >= 100) {
+          clearInterval(loadingInterval);
+
+          if (subtitle) {
+            subtitle.classList.add("selesai");
+            subtitle.textContent = "SYSTEM READY";
+          }
+
+          setTimeout(() => {
+            loadingStage.classList.add("hide-loading");
+            heroSplashLogo.classList.add("show-big");
+
+            setTimeout(() => {
+              const splashRect = heroSplashLogo.getBoundingClientRect();
+              const desktopTargetRect = navbarLogoTarget.getBoundingClientRect();
+              const isDesktopVisible = desktopTargetRect.width > 0 && desktopTargetRect.height > 0;
+              const activeTargetRect = isDesktopVisible
+                ? desktopTargetRect
+                : mobileLogoTarget.getBoundingClientRect();
+
+              introOverlay.classList.add("reveal-home");
+              heroSplashLogo.classList.remove("show-big");
+              heroSplashLogo.classList.add("fly-to-navbar");
+
+              if (activeTargetRect.width > 0) {
+                const splashCenterX = splashRect.left + splashRect.width / 2;
+                const splashCenterY = splashRect.top + splashRect.height / 2;
+                const targetCenterX = activeTargetRect.left + activeTargetRect.width / 2;
+                const targetCenterY = activeTargetRect.top + activeTargetRect.height / 2;
+
+                const deltaX = targetCenterX - splashCenterX;
+                const deltaY = targetCenterY - splashCenterY;
+                const scaleRatio = activeTargetRect.width / splashRect.width;
+
+                heroSplashLogo.style.transform = `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px)) scale(${scaleRatio})`;
+              }
+
+              setTimeout(() => {
+                navbarLogoTarget.classList.remove("nav-logo-hidden");
+                navbarLogoTarget.classList.add("nav-logo-visible");
+                introOverlay.classList.add("finished");
+                document.body.classList.remove("intro-active");
+                document.body.classList.add("home-revealed");
+                initIndicator();
+              }, 950);
+            }, 2000);
+          }, 400);
+        }
+      }, 28);
+
+      // ================= COUNT-UP ANIMATION UNTUK ANGKA STATISTIK =================
+      function animateCountUp(el) {
+        if (el.dataset.counted === "true") return;
+        el.dataset.counted = "true";
+
+        const target = parseFloat(el.dataset.target);
+        const decimals = parseInt(el.dataset.decimals || "0", 10);
+        const suffix = el.dataset.suffix || "";
+        const duration = 1200;
+        const startTime = performance.now();
+
+        function updateCounter(now) {
+          const elapsed = now - startTime;
+          const ratio = Math.min(elapsed / duration, 1);
+          const easeOut = 1 - Math.pow(1 - ratio, 3);
+          const currentVal = (target * easeOut).toFixed(decimals);
+          el.textContent = `${currentVal}${suffix}`;
+
+          if (ratio < 1) {
+            requestAnimationFrame(updateCounter);
+          } else {
+            el.textContent = `${target.toFixed(decimals)}${suffix}`;
+          }
+        }
+
+        requestAnimationFrame(updateCounter);
+      }
+
+      // ================= 3D PERSPECTIVE SCROLL REVEAL OBSERVER =================
+      const scrollRevealElements = document.querySelectorAll(".scroll-reveal");
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              const counters = entry.target.querySelectorAll(".count-up");
+              counters.forEach((c) => animateCountUp(c));
+            } else if (entry.boundingClientRect.top > 0) {
+              entry.target.classList.remove("is-visible");
+              const counters = entry.target.querySelectorAll(".count-up");
+              counters.forEach((c) => {
+                c.dataset.counted = "false";
+              });
+            }
+          });
+        },
+        {
+          threshold: 0.1,
+          rootMargin: "0px 0px -25px 0px",
+        }
+      );
+
+      scrollRevealElements.forEach((el) => revealObserver.observe(el));
+
+      // ================= 3D MAGNETIC TILT & HOLOGRAPHIC SHINE PADA SEMUA KARTU =================
+      const tiltCards = document.querySelectorAll(".tilt-3d-card");
+      tiltCards.forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          if (window.innerWidth <= 960 || !card.classList.contains("is-visible")) return;
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
+          card.style.setProperty("--my", `${(y + 0.5) * 100}%`);
+          card.style.transition = "transform 0.08s ease-out, box-shadow 0.2s ease";
+          card.style.transform = `perspective(1000px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg) translateY(-6px) scale(1.015)`;
+        });
+
+        card.addEventListener("mouseleave", () => {
+          card.style.transition = "transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease";
+          if (card.classList.contains("is-visible")) {
+            card.style.transform = "perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1)";
+          }
+        });
+      });
+
+      // ================= INTERAKTIVITAS 3D TILT DI BERANDA =================
+      const heroSection = document.getElementById("beranda");
+      const hero3dCard = document.getElementById("hero-3d-card");
+      const hero3dOrb = document.getElementById("hero-3d-orb");
+      const heroCardGlare = document.getElementById("hero-card-glare");
+
+      if (heroSection && hero3dCard) {
+        heroSection.addEventListener("mousemove", (e) => {
+          if (!document.body.classList.contains("home-revealed") || window.innerWidth < 960) return;
+
+          const rect = heroSection.getBoundingClientRect();
+          const xNorm = (e.clientX - rect.left) / rect.width - 0.5;
+          const yNorm = (e.clientY - rect.top) / rect.height - 0.5;
+
+          const rotateY = xNorm * 24;
+          const rotateX = -yNorm * 24;
+
+          hero3dCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(12px)`;
+
+          if (hero3dOrb) {
+            hero3dOrb.style.transform = `translate(${-xNorm * 32}px, ${-yNorm * 32}px) translateZ(-20px)`;
+          }
+
+          if (heroCardGlare) {
+            const glareX = (xNorm + 0.5) * 100;
+            const glareY = (yNorm + 0.5) * 100;
+            heroCardGlare.style.opacity = "1";
+            heroCardGlare.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 65%)`;
+          }
+        });
+
+        heroSection.addEventListener("mouseleave", () => {
+          hero3dCard.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0px)";
+          if (hero3dOrb) {
+            hero3dOrb.style.transform = "translate(0px, 0px) translateZ(-20px)";
+          }
+          if (heroCardGlare) {
+            heroCardGlare.style.opacity = "0";
+          }
+        });
+      }
+
+      // ================= NAVBAR & MASKOT INTERAKTIF =================
+      const hamburger = document.getElementById("hamburger");
+      const navMenu = document.getElementById("nav-menu");
+
+      if (hamburger && navMenu) {
+        hamburger.addEventListener("click", () => {
+          navMenu.classList.toggle("active");
+        });
+      }
+
+      const navLinks = document.querySelectorAll(".nav-menu > li > .nav-link");
+      const dropdownSubLinks = document.querySelectorAll(".dropdown-menu a");
+      const mascot = document.getElementById("nav-mascot");
+      const pillIndicator = document.getElementById("nav-pill-indicator");
+
+      let currentLeft = 0;
+      let tiltTimeout;
+
+      function moveIndicatorTo(element) {
+        if (!element || !mascot || !pillIndicator || window.innerWidth <= 1120) return;
+
+        const parentLi = element.parentElement;
+        const targetLeft = parentLi.offsetLeft + element.offsetLeft;
+        const targetWidth = element.offsetWidth;
+        const mascotWidth = mascot.offsetWidth;
+
+        pillIndicator.style.left = `${targetLeft}px`;
+        pillIndicator.style.width = `${targetWidth}px`;
+
+        mascot.classList.remove("moving-left", "moving-right");
+        if (targetLeft > currentLeft + 5) {
+          mascot.classList.add("moving-right");
+        } else if (targetLeft < currentLeft - 5) {
+          mascot.classList.add("moving-left");
+        }
+
+        mascot.style.left = `${targetLeft + targetWidth / 2 - mascotWidth / 2}px`;
+        currentLeft = targetLeft;
+
+        clearTimeout(tiltTimeout);
+        tiltTimeout = setTimeout(() => {
+          mascot.classList.remove("moving-left", "moving-right");
+        }, 400);
+      }
+
+      function initIndicator() {
+        const activeLink = document.querySelector(".nav-menu > li > .nav-link.active");
+        if (activeLink) moveIndicatorTo(activeLink);
+      }
+
+      window.addEventListener("load", initIndicator);
+      window.addEventListener("resize", initIndicator);
+      document.fonts?.ready.then(initIndicator);
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          if (link.classList.contains("dropdown-toggle") && window.innerWidth > 1120) {
+            e.preventDefault();
+          }
+          navLinks.forEach((item) => item.classList.remove("active"));
+          link.classList.add("active");
+          moveIndicatorTo(link);
+          if (!link.classList.contains("dropdown-toggle")) {
+            navMenu.classList.remove("active");
+          }
+        });
+      });
+
+      dropdownSubLinks.forEach((subLink) => {
+        subLink.addEventListener("click", () => {
+          const parentToggle = subLink
+            .closest(".dropdown")
+            ?.querySelector(".dropdown-toggle");
+          if (parentToggle) {
+            navLinks.forEach((item) => item.classList.remove("active"));
+            parentToggle.classList.add("active");
+            moveIndicatorTo(parentToggle);
+          }
+          navMenu.classList.remove("active");
+        });
+      });
+
+      // ================= SIMULASI TAP KARTU + SUARA BEEP + LIVE GOOGLE SHEETS LOG =================
+      function playRfidBeep() {
+        try {
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(1050, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1450, audioCtx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.15);
+        } catch (err) {}
+      }
+
+      const btnTapSim = document.getElementById("btn-tap-sim");
+      const hwIconCircle = document.getElementById("hw-icon-circle");
+      const hwStatusTitle = document.getElementById("hw-status-title");
+      const hwStatusDesc = document.getElementById("hw-status-desc");
+      const sheetsFeedList = document.getElementById("sheets-feed-list");
+
+      const sampleUsers = [
+        { nama: "Ahmad Fauzan", uid: "A4:8B:19:C2" },
+        { nama: "Siti Rahmawati", uid: "F1:3D:77:0E" },
+        { nama: "Budi Santoso", uid: "9C:42:E5:1A" },
+      ];
+      let userIndex = 0;
+      let resetTimer;
+      let hasScannedOnce = false;
+
+      if (btnTapSim && hwIconCircle) {
+        btnTapSim.addEventListener("click", () => {
+          playRfidBeep();
+          const user = sampleUsers[userIndex];
+          userIndex = (userIndex + 1) % sampleUsers.length;
+          const waktu = new Date().toLocaleTimeString("id-ID", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          });
+
+          hwIconCircle.classList.add("success");
+          hwStatusTitle.textContent = "TERSIMPAN KE SHEETS";
+          hwStatusDesc.textContent = `${user.nama} (${user.uid})`;
+
+          if (sheetsFeedList) {
+            if (!hasScannedOnce) {
+              sheetsFeedList.innerHTML = "";
+              hasScannedOnce = true;
+            }
+            const row = document.createElement("div");
+            row.className = "sheets-feed-item";
+            row.innerHTML = `<span><strong>${user.nama}</strong> (${user.uid})</span><span>${waktu}</span>`;
+            sheetsFeedList.prepend(row);
+            if (sheetsFeedList.children.length > 3) {
+              sheetsFeedList.removeChild(sheetsFeedList.lastElementChild);
+            }
+          }
+
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            hwIconCircle.classList.remove("success");
+            hwStatusTitle.textContent = "READY TO SCAN";
+            hwStatusDesc.textContent = "Klik tombol untuk uji tap kartu RFID";
+          }, 2800);
+        });
+      }
+
+      // ================= SALIN KODE PROGRAM =================
+      const btnCopyCode = document.getElementById("btn-copy-code");
+      const esp32Code = document.getElementById("esp32-code");
+      const copyText = document.getElementById("copy-text");
+
+      if (btnCopyCode && esp32Code) {
+        btnCopyCode.addEventListener("click", () => {
+          navigator.clipboard.writeText(esp32Code.textContent).then(() => {
+            copyText.textContent = "Tersalin!";
+            setTimeout(() => {
+              copyText.textContent = "Salin Kode";
+            }, 2000);
+          });
+        });
+      }
+
+      // ================= POPUP MODAL DETAIL PERANCANGAN =================
+      const detailModal = document.getElementById("detail-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalBody = document.getElementById("modal-body");
+      const btnCloseModal = document.getElementById("btn-close-modal");
+
+      const modalData = {
+        alat: {
+          title: "Daftar Lengkap Alat & Bahan",
+          html: `<ul>
+            <li><strong>ESP32-WROOM-32:</strong> Mikrokontroler utama dengan koneksi Wi-Fi bawaan.</li>
+            <li><strong>Modul RFID RC522:</strong> Sensor pembaca kartu identitas RFID 13.56 MHz.</li>
+            <li><strong>LCD I2C:</strong> Layar penampil status pemindaian dan konfirmasi absensi.</li>
+            <li><strong>Breadboard & Kabel Jumper:</strong> Media perakitan rangkaian dan penghubung antar pin.</li>
+            <li><strong>Kabel USB & Kartu RFID:</strong> Jalur daya/upload program serta kartu identitas siswa.</li>
+            <li><strong>Jaringan Wi-Fi & Google Sheets:</strong> Media pengiriman dan penyimpanan data online.</li>
+          </ul>`,
+        },
+        langkah: {
+          title: "Urutan Langkah Kerja Pembuatan",
+          html: `<ol>
+            <li>Merangkai ESP32, RFID RC522, dan LCD I2C pada breadboard sesuai pemetaan pin.</li>
+            <li>Memprogram pembacaan UID kartu RFID menggunakan pustaka <strong>MFRC522</strong> dan <strong>LiquidCrystal_I2C</strong>.</li>
+            <li>Menghubungkan ESP32 ke jaringan Wi-Fi lokal.</li>
+            <li>Mengintegrasikan Google Apps Script sebagai jembatan web app menuju spreadsheet.</li>
+            <li>Menguji pengiriman data UID kartu hingga tercatat otomatis di Google Sheets.</li>
+          </ol>`,
+        },
+        wiring: {
+          title: "Tabel Skema Wiring Pin ESP32",
+          html: `<table>
+            <thead>
+              <tr><th>Modul</th><th>Pin Modul</th><th>Pin ESP32</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>RFID RC522</td><td>SDA / SS</td><td>GPIO 21</td></tr>
+              <tr><td>RFID RC522</td><td>RST</td><td>GPIO 22</td></tr>
+              <tr><td>RFID RC522</td><td>SCK</td><td>GPIO 18</td></tr>
+              <tr><td>RFID RC522</td><td>MISO</td><td>GPIO 19</td></tr>
+              <tr><td>RFID RC522</td><td>MOSI</td><td>GPIO 23</td></tr>
+              <tr><td>LCD I2C</td><td>SDA</td><td>GPIO 4</td></tr>
+              <tr><td>LCD I2C</td><td>SCL</td><td>GPIO 15</td></tr>
+              <tr><td>Kedua Modul</td><td>VCC / GND</td><td>Sesuai tegangan modul / GND</td></tr>
+            </tbody>
+          </table>`,
+        },
+      };
+
+      function openDetailModal(key) {
+        if (!detailModal || !modalData[key]) return;
+        modalTitle.textContent = modalData[key].title;
+        modalBody.innerHTML = modalData[key].html;
+        detailModal.classList.add("show");
+      }
+
+      if (btnCloseModal && detailModal) {
+        btnCloseModal.addEventListener("click", () => {
+          detailModal.classList.remove("show");
+        });
+        detailModal.addEventListener("click", (e) => {
+          if (e.target === detailModal) detailModal.classList.remove("show");
+        });
+      }
+
+      // ================= CRAZY VELOCITY WARP, PARALLAX & SCROLL SPY =================
+      const scrollProgressBar = document.getElementById("scroll-progress-bar");
+      const bannerStarSticker = document.getElementById("banner-star-sticker");
+      const heroParallaxContainer = document.getElementById("hero-parallax-container");
+      const scrollCodeCard = document.getElementById("scroll-code-card");
+      const tickerTrack = document.getElementById("iot-ticker-track");
+      const velocityTargets = document.querySelectorAll(".velocity-warp-target");
+
+      const sectionMap = [
+        { id: "beranda", selector: '.nav-link[href="#beranda"]' },
+        { id: "konsep", selector: '.nav-link[href="#konsep"]' },
+        { id: "perancangan", selector: '.nav-link[href="#perancangan"]' },
+        { id: "program", selector: '.nav-link[href="#program"]' },
+        { id: "dokumentasi", selector: '.nav-link[href="#dokumentasi"]' },
+        { id: "anggota", selector: '.nav-link[href="#anggota"]' },
+      ];
+
+      let lastScrollY = window.scrollY;
+      let skewResetTimer;
+      let ticking = false;
+
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            const currentScroll = window.scrollY;
+            const deltaY = currentScroll - lastScrollY;
+            lastScrollY = currentScroll;
+            scrollBoost = Math.max(-25, Math.min(25, deltaY));
+
+            const maxScroll =
+              document.documentElement.scrollHeight - window.innerHeight;
+
+            // 1. Garis progres atas
+            if (scrollProgressBar && maxScroll > 0) {
+              const percent = Math.min(100, Math.max(0, (currentScroll / maxScroll) * 100));
+              scrollProgressBar.style.width = `${percent}%`;
+            }
+
+            // 2. Velocity Skew / Elastic Warp saat di-scroll cepat
+            const clampedSkew = Math.max(-2.6, Math.min(2.6, deltaY * 0.045));
+            velocityTargets.forEach((sec) => {
+              sec.style.transform = `skewY(${clampedSkew}deg)`;
+            });
+            clearTimeout(skewResetTimer);
+            skewResetTimer = setTimeout(() => {
+              velocityTargets.forEach((sec) => {
+                sec.style.transform = "skewY(0deg)";
+              });
+            }, 130);
+
+            // 3. Pita Ticker bergerak mengikuti posisi scroll
+            if (tickerTrack) {
+              const shift = (currentScroll * 0.35) % 900;
+              tickerTrack.style.transform = `translateX(-${shift}px)`;
+            }
+
+            // 4. Hero 3D Depth Parallax saat di-scroll ke bawah (desktop)
+            if (heroParallaxContainer && window.innerWidth > 960) {
+              const heroRatio = Math.min(currentScroll / 720, 1);
+              heroParallaxContainer.style.transform = `translateY(${heroRatio * 65}px) scale(${1 - heroRatio * 0.06}) rotateX(${heroRatio * 6}deg)`;
+              heroParallaxContainer.style.opacity = `${1 - heroRatio * 0.5}`;
+            } else if (heroParallaxContainer) {
+              heroParallaxContainer.style.transform = "none";
+              heroParallaxContainer.style.opacity = "1";
+            }
+
+            // 5. Dynamic 3D tilt pada kartu kode program saat melintasi layar
+            if (scrollCodeCard && scrollCodeCard.classList.contains("is-visible")) {
+              const cardRect = scrollCodeCard.getBoundingClientRect();
+              const centerOffset = (cardRect.top + cardRect.height / 2 - window.innerHeight / 2) / window.innerHeight;
+              const tiltX = Math.max(-7, Math.min(7, centerOffset * 11));
+              scrollCodeCard.style.transform = `perspective(1100px) rotateX(${tiltX}deg)`;
+            }
+
+            // 6. Rotasi dinamis stiker bintang
+            if (bannerStarSticker) {
+              bannerStarSticker.style.transform = `rotate(${currentScroll * 0.22}deg) scale(${1 + Math.sin(currentScroll * 0.012) * 0.12})`;
+            }
+
+            // 7. Scroll Spy untuk kapsul navbar & maskot
+            const scrollPos = currentScroll + 220;
+            for (let i = sectionMap.length - 1; i >= 0; i--) {
+              const sec = document.getElementById(sectionMap[i].id);
+              const targetLink = document.querySelector(sectionMap[i].selector);
+              if (sec && targetLink && scrollPos >= sec.offsetTop) {
+                if (!targetLink.classList.contains("active")) {
+                  navLinks.forEach((item) => item.classList.remove("active"));
+                  targetLink.classList.add("active");
+                  moveIndicatorTo(targetLink);
+                }
+                break;
+              }
+            }
+
+            ticking = false;
+          });
+          ticking = true;
+        }
+      });
+    </script>
+  </body>
+</html>
